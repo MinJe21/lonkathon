@@ -10,13 +10,8 @@ import com.example.longkathon.post.repository.PostRepository;
 import com.example.longkathon.user.entity.User;
 import com.example.longkathon.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-
-import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -59,15 +54,14 @@ public class PostService {
 
     public PostResponse getPostById(Long postId) {
         Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found with ID: " + postId));
+                .orElseThrow(() -> new IllegalArgumentException("Post not found with ID: " + postId));
 
         return mapPostToResponse(post);
     }
 
-
     public PostResponse getPostWithApplicants(Long postId) {
         Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found with ID: " + postId));
+                .orElseThrow(() -> new IllegalArgumentException("Post not found with ID: " + postId));
 
         List<App> applications = appRepository.findByPost_PostId(postId);
 
@@ -84,7 +78,7 @@ public class PostService {
                 .ownerId(post.getOwnerId())
                 .createTime(formatDateTime(post.getCreateTime()))
                 .approvedCount(countApprovedApplicants(post.getPostId()))
-                .totalApplicants((long)applications.size())
+                .totalApplicants(applications.size()) // 지원자 총 수 추가
                 .applicants(applications.stream()
                         .map(app -> AppResponse.builder()
                                 .applicationId(app.getApplicationId())
@@ -96,7 +90,6 @@ public class PostService {
                         .collect(Collectors.toList()))
                 .build();
     }
-
 
     public List<PostResponse> getPostsByOwner(Long userId) {
         List<Post> posts = postRepository.findByOwnerId(userId);
@@ -142,7 +135,7 @@ public class PostService {
                 .ownerName(ownerName) // ownerName 설정
                 .createTime(formatDateTime(post.getCreateTime()))
                 .approvedCount(countApprovedApplicants(post.getPostId()))
-                .totalApplicants((long)post.getApplications().size())
+                .totalApplicants(post.getApplications().size())
                 .build();
     }
 
@@ -154,39 +147,4 @@ public class PostService {
     private long countApprovedApplicants(Long postId) {
         return appRepository.countByPost_PostIdAndStatus(postId, "APPROVED");
     }
-
-    public List<Post> searchPosts(String keyword, String category) {
-        if (category == null || category.isEmpty()) {
-            return postRepository.findPostsByKeyword(keyword);
-        }
-        return postRepository.findPostsWithoutApplications(keyword, category);
-    }
-
-    @Transactional
-    public PostResponse updatePost(Long postId, PostRequest postRequest) {
-        Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new IllegalArgumentException("Post not found with ID: " + postId));
-
-        post.setTitle(postRequest.getTitle());
-        post.setCategory(postRequest.getCategory());
-        post.setDate(postRequest.getDate());
-        post.setMember(postRequest.getMember());
-        post.setUrl(postRequest.getUrl());
-        post.setMemo(postRequest.getMemo());
-        post.setMemo2(postRequest.getMemo2());
-        post.setImg(postRequest.getImg());
-
-        postRepository.save(post);
-        return mapPostToResponse(post);
-    }
-
-    @Transactional
-    public void deletePost(Long postId) {
-        Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found with ID: " + postId));
-        postRepository.delete(post);
-    }
-
-
-
 }

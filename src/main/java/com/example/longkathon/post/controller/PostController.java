@@ -2,7 +2,6 @@ package com.example.longkathon.post.controller;
 
 import com.example.longkathon.post.dto.PostRequest;
 import com.example.longkathon.post.dto.PostResponse;
-import com.example.longkathon.post.entity.Post;
 import com.example.longkathon.post.service.PostService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -53,26 +52,6 @@ public class PostController {
         List<PostResponse> posts = postService.getPostsAppliedByUser(userId);
         return ResponseEntity.ok(posts);
     }
-
-    @GetMapping("/search")
-    public List<Post> searchPosts(@RequestParam String keyword,
-                                  @RequestParam(required = false) String category) {
-        return postService.searchPosts(keyword, category);
-    }
-
-
-    @PatchMapping("/{postId}")
-    public ResponseEntity<PostResponse> updatePost(@PathVariable Long postId, @RequestBody PostRequest postRequest) {
-        PostResponse updatedPost = postService.updatePost(postId, postRequest);
-        return ResponseEntity.ok(updatedPost);
-    }
-
-    @DeleteMapping("/{postId}")
-    public ResponseEntity<Void> deletePost(@PathVariable Long postId) {
-        postService.deletePost(postId);
-        return ResponseEntity.noContent().build();
-    }
-
 
 
 }

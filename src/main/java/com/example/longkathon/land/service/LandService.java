@@ -51,7 +51,7 @@ public class LandService {
 
 
     @Transactional
-    public List<LandResponse.LandDetailsResponse.UrlPairResponse> getUrlPairs(Long landId) {
+    public List<LandDetailsResponse.UrlPairResponse> getUrlPairs(Long landId) {
         // 1) Land 엔티티 조회
         Land land = landRepository.findById(landId)
                 .orElseThrow(() -> new IllegalArgumentException("Land not found with ID: " + landId));
@@ -59,7 +59,7 @@ public class LandService {
         // 2) Land가 가진 urlPairs(엔티티) -> Response DTO 변환
         //    (Land.UrlPair -> UrlPairResponse)
         return land.getUrlPairs().stream()
-                .map(pair -> new LandResponse.LandDetailsResponse.UrlPairResponse(
+                .map(pair -> new LandDetailsResponse.UrlPairResponse(
                         pair.getUrl(),
                         pair.getUrlName()
                 ))
@@ -69,14 +69,14 @@ public class LandService {
     /**
      * (url, urlName) 쌍들 여러 개 추가
      */
-    public void addUrlPairs(Long landId, List<LandRequest.CreateLandRequest.UrlPairRequest> urlPairRequests) {
+    public void addUrlPairs(Long landId, List<CreateLandRequest.UrlPairRequest> urlPairRequests) {
         // 1) Land 엔티티 조회
         Land land = landRepository.findById(landId)
                 .orElseThrow(() -> new IllegalArgumentException("Land not found with ID: " + landId));
 
         // 2) Request DTO -> 엔티티 변환 후 리스트에 추가
         //    (UrlPairRequest -> Land.UrlPair)
-        for (LandRequest.CreateLandRequest.UrlPairRequest req : urlPairRequests) {
+        for (CreateLandRequest.UrlPairRequest req : urlPairRequests) {
             land.getUrlPairs().add(
                     new Land.UrlPair(req.getUrl(), req.getUrlName())
             );
